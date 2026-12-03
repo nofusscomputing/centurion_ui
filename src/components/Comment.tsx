@@ -765,6 +765,9 @@ export const Comment = ({
                     </Flex>
                     <Flex
                         direction={{ default: 'column' }}
+                        style={{
+                            overflowWrap: 'anywhere'
+                        }}
                     >
                         <Divider />
 

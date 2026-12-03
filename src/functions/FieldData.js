@@ -12,6 +12,7 @@ import IconLoader from "../components/IconLoader";
 import RenderMarkdown from "./RenderMarkdown";
 import URLSanitize from "./URLSanitize";
 import UserContext from "../hooks/UserContext";
+import { Content } from "@patternfly/react-core";
 
 
 
@@ -285,9 +286,11 @@ export default function FieldData({
                     + "\r\n"
 
                 field_data = (
-                    <RenderMarkdown env={{}} full_width={full_width}>
-                        {markdown}
-                    </RenderMarkdown>
+                    <Content isEditorial={true}>
+                        <RenderMarkdown env={{}} full_width={full_width}>
+                            {markdown}
+                        </RenderMarkdown>
+                    </Content>
                 )
 
                 // const clipboardCopyFunc = (event, text) => {
@@ -335,9 +338,11 @@ export default function FieldData({
             }
 
                 field_data = (
-                    <RenderMarkdown env={data_field.render ?? {}}>
-                        {data_field.markdown}
-                    </RenderMarkdown>
+                    <Content isEditorial={true}>
+                        <RenderMarkdown env={data_field.render ?? {}}>
+                            {data_field.markdown}
+                        </RenderMarkdown>
+                    </Content>
                 )
 
                 break;
