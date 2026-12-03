@@ -1,3 +1,9 @@
+## 0.16.2 (2026-12-03)
+
+### Fixes
+
+- **component**: Force comment body to be word wrapped
+
 ## 0.16.1 (2026-11-28)
 
 ### Fixes
