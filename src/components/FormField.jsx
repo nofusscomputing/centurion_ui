@@ -1,5 +1,6 @@
 import {
     useContext,
+    useId,
     useRef,
     useState,
 } from "react";
@@ -85,6 +86,8 @@ const FormField = ({
     }
 
     const [ fieldState, setFieldState ] = useState(null);
+
+    const randomRef = useId();
 
 
     let dataFieldType = objectMetadata.fields[fieldName].type;
@@ -177,14 +180,25 @@ const FormField = ({
             case 'Boolean':
 
                 return (
-                    <Switch
-                        aria-label = {fieldName}
-                        id="simple-switch"
-                        key = {fieldName}
-                        name = {fieldName}
-                        defaultChecked={fieldData}
-                        ouiaId="BasicSwitch"
-                    />
+                    <>
+                        <Switch
+                            aria-label = {fieldName}
+                            id = {`${fieldName}-${objectData?.id}-${randomRef}-${objectMetadata.name}`}
+                            key = {`${fieldName}-${randomRef}-${objectMetadata.name}`}
+                            name = {fieldName}
+                            defaultChecked={fieldData}
+                            onChange = {handleFieldChange}
+                            ouiaId="BasicSwitch"
+                        />
+                        <input
+                            type="hidden"
+                            id={'fieldName'}
+                            name={'fieldName'}
+                            value={
+                                fieldState ? String(fieldState) : String(fieldData)
+                            }
+                        />
+                    </>
                 );
 
             case 'Choice':

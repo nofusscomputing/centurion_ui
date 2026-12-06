@@ -765,6 +765,12 @@ export async function APISubmitAction({
         switch( String(metadata.fields[fieldName].type).toLowerCase() ) {
 
 
+            case 'boolean':
+
+                value = Boolean(fieldValue);
+
+                break;
+
             case 'datetime':    // Convert to the users timezone
 
                 value = FormatTime({
