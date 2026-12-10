@@ -1,3 +1,15 @@
+## 0.17.0 (2026-12-10)
+
+### feat
+
+- **component**: Ability to mark ticket comment as private
+- **component**: Closable Ticket Threads
+
+### Fixes
+
+- **component**: Dont attempt to display form errors if there are none
+- **component**: Correct switch so it functions like a HTML form
+
 ## 0.16.2 (2026-12-03)
 
 ### Fixes
