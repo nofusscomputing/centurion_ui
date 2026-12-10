@@ -771,7 +771,7 @@ export const Comment = ({
                                 (( (isCreate || isEdit) && commentMetadata.fields.source) || ( (!isEdit && !isCreate) && comment_page_data.source)) && 'source',
                                 (( (isCreate || isEdit) && commentMetadata.fields.status) || ( (!isEdit && !isCreate) && comment_page_data.status)) && 'status',
                                 (( (isCreate || isEdit) && commentMetadata.fields.assignee) || ( (!isEdit && !isCreate) && comment_page_data.assignee)) && 'assignee',
-                                (( (isCreate || isEdit) && commentMetadata.fields.category) || ( (!isEdit && !isCreate) && comment_page_data.category)) && 'category'
+                                (( (isCreate || isEdit) && commentMetadata.fields.category) || ( (!isEdit && !isCreate) && comment_page_data.category)) && 'category',
                             ].filter(Boolean)}
                             formState={formState}
                             isCreate={isCreate}
@@ -821,7 +821,9 @@ export const Comment = ({
                                 // secondsToTime(comment_page_data['duration'])
                                 ( (!isEdit && !isCreate) && comment_page_data.duration) && 'duration',
                                 ( (!isEdit && !isCreate) && comment_page_data.estimation) && 'estimation',
-                                threadID !== null && 'close_thread'
+                                threadID !== null && 'close_thread',
+                                (( (isCreate || isEdit) && commentMetadata.fields.private) || ( (!isEdit && !isCreate) && comment_page_data.private)) && 'private',
+
                             ].filter(Boolean)}
                             formState={formState}
                             isCreate={isCreate}
