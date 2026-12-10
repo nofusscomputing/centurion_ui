@@ -432,7 +432,7 @@ const DisplayFields = ({
 
         setIsEdit(() => {
             if(
-                errorState
+                errorState?.errors
                 ||
                 String(location.pathname).endsWith('/add')
                 ||
@@ -604,7 +604,7 @@ const DisplayFields = ({
                 }}
                 navigate = {false}
             >
-                {errorState &&
+                {errorState && errorState?.errors &&
                 <AlertGroup>
                     <Alert
                         variant="danger"
