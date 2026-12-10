@@ -432,7 +432,7 @@ const DisplayFields = ({
 
         setIsEdit(() => {
             if(
-                errorState
+                errorState?.errors
                 ||
                 String(location.pathname).endsWith('/add')
                 ||
@@ -604,7 +604,7 @@ const DisplayFields = ({
                 }}
                 navigate = {false}
             >
-                {errorState &&
+                {errorState && errorState?.errors &&
                 <AlertGroup>
                     <Alert
                         variant="danger"
@@ -764,6 +764,12 @@ export async function APISubmitAction({
 
         switch( String(metadata.fields[fieldName].type).toLowerCase() ) {
 
+
+            case 'boolean':
+
+                value = Boolean(fieldValue);
+
+                break;
 
             case 'datetime':    // Convert to the users timezone
 

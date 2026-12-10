@@ -62,6 +62,11 @@ export type CommentsProps = {
      * URL to Fetch comments from.
      */
     comments_url: string
+
+    /**
+     * The ID of the parent comment
+     */
+    threadID: number
 }
 
 
@@ -84,6 +89,7 @@ export type CommentsProps = {
  */
 export const Comments = ({
     comments_url,
+    threadID = null,
 }: CommentsProps): React.JSX.Element => {
 
     const { addNewNotification } = useNotificationActions();
@@ -328,6 +334,7 @@ export const Comments = ({
                             errorState = {fetcher.data}
                             FormComponent = {fetcher.Form}
                             isCreate = {true}
+                            threadID = {threadID}
                             objectMetadata={metadata}
                         />}
                         </>
@@ -371,6 +378,10 @@ export type CommentProps = {
      */
     objectMetadata: APIMetadata,
 
+    /**
+     * The ID of the parent comment
+     */
+    threadID: number
 }
 
 
@@ -397,9 +408,12 @@ export const Comment = ({
     errorState = undefined,
     FormComponent = Form,
     isCreate = false,
+    threadID = null,
     objectData,
     objectMetadata = null,
 }: CommentProps): React.JSX.Element => {
+
+    const [ closeThread, setCloseThread ] = useState(null)
 
     const [ commentMetadata, setCommentMetadata ] = useState( objectMetadata )
 
@@ -411,13 +425,19 @@ export const Comment = ({
 
     const [ isEdit, setIsEditing ] = useState(false)
 
-    const [ isExpanded, setIsExpanded ] = useState(! objectData?.closed);
+    const [ isExpanded, setIsExpanded ] = useState( ! objectData?.is_closed );
 
     const [ isOpen, setIsOpen ] = useState(false);
 
     const [ objectURL, setObjectURL ] = useState(comment_page_data?._urls?._self ? URLSanitize(comment_page_data._urls._self) : null);
 
     const [ start_thread, setStartThread ] = useState( false )
+
+    useEffect(() => {
+
+        setIsExpanded( start_thread ? start_thread : isExpanded );
+
+    }, [ start_thread ]);
 
     const [ subModels, setSubModels ] = useState(() => [
         ...( objectMetadata?.urls?.sub_models ?
@@ -751,7 +771,7 @@ export const Comment = ({
                                 (( (isCreate || isEdit) && commentMetadata.fields.source) || ( (!isEdit && !isCreate) && comment_page_data.source)) && 'source',
                                 (( (isCreate || isEdit) && commentMetadata.fields.status) || ( (!isEdit && !isCreate) && comment_page_data.status)) && 'status',
                                 (( (isCreate || isEdit) && commentMetadata.fields.assignee) || ( (!isEdit && !isCreate) && comment_page_data.assignee)) && 'assignee',
-                                (( (isCreate || isEdit) && commentMetadata.fields.category) || ( (!isEdit && !isCreate) && comment_page_data.category)) && 'category'
+                                (( (isCreate || isEdit) && commentMetadata.fields.category) || ( (!isEdit && !isCreate) && comment_page_data.category)) && 'category',
                             ].filter(Boolean)}
                             formState={formState}
                             isCreate={isCreate}
@@ -800,7 +820,10 @@ export const Comment = ({
                                 (( (isCreate || isEdit) && commentMetadata.fields.real_finish_date) || ( (!isEdit && !isCreate) && comment_page_data.real_finish_date)) && 'real_finish_date',
                                 // secondsToTime(comment_page_data['duration'])
                                 ( (!isEdit && !isCreate) && comment_page_data.duration) && 'duration',
-                                ( (!isEdit && !isCreate) && comment_page_data.estimation) && 'estimation'
+                                ( (!isEdit && !isCreate) && comment_page_data.estimation) && 'estimation',
+                                threadID !== null && 'close_thread',
+                                (( (isCreate || isEdit) && commentMetadata.fields.private) || ( (!isEdit && !isCreate) && comment_page_data.private)) && 'private',
+
                             ].filter(Boolean)}
                             formState={formState}
                             isCreate={isCreate}
@@ -898,7 +921,9 @@ export const Comment = ({
                         start_thread ?
                             `${URLSanitize(comment_page_data._urls._self)}/threads`
                         :
-                            URLSanitize(comment_page_data._urls.threads)}
+                            URLSanitize(comment_page_data._urls.threads)
+                    }
+                    threadID = {comment_page_data?.id}
                 />
             </FlexItem>
             </ExpandableSection>
