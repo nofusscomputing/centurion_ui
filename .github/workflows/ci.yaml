@@ -18,16 +18,48 @@ jobs:
 
 
   docker:
+    if: >-
+      !startsWith(github.ref, 'refs/tags/')
+        &&
+      github.ref_name != 'master'
+        &&
+      (
+        github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.event.pull_request.base.repo.full_name
+          ||
+        github.event_name == 'push'
+      )
     name: 'Docker'
     uses: nofusscomputing/action_docker/.github/workflows/docker.yaml@development
     with:
       DOCKER_BUILD_IMAGE_NAME: "nofusscomputing/centurion-ui"
+      DOCKER_BUILD_IMAGE_TAG: |
+        ${{ github.sha }}
       DOCKER_PUBLISH_REGISTRY: "docker.io"
       DOCKER_PUBLISH_IMAGE_NAME: "nofusscomputing/centurion-ui"
+      DOCKER_PUBLISH_USERNAME: ${{ vars.NFC_DOCKERHUB_USERNAME }}
     secrets:
-      DOCKER_PUBLISH_USERNAME: ${{ secrets.NFC_DOCKERHUB_USERNAME }}
       DOCKER_PUBLISH_PASSWORD: ${{ secrets.NFC_DOCKERHUB_TOKEN }}
 
+
+
+  docker_tag:
+    name: 'Docker'
+    if: >-
+      github.repository == 'nofusscomputing/centurion_ui'
+        &&
+      startsWith(github.ref, 'refs/tags/')
+        &&
+      github.event_name != 'pull_request'
+    uses: nofusscomputing/action_docker/.github/workflows/docker.yaml@development
+    with:
+      DOCKER_BUILD_IMAGE_NAME: "nofusscomputing/centurion-ui"
+      DOCKER_BUILD_IMAGE_TAG: |
+        ${{ github.sha }}
+      DOCKER_PUBLISH_REGISTRY: "docker.io"
+      DOCKER_PUBLISH_IMAGE_NAME: "nofusscomputing/centurion-ui"
+      DOCKER_PUBLISH_USERNAME: ${{ vars.NFC_DOCKERHUB_USERNAME }}
+    secrets:
+      DOCKER_PUBLISH_PASSWORD: ${{ secrets.NFC_DOCKERHUB_TOKEN }}
 
 
   eslint:
@@ -266,6 +298,16 @@ jobs:
     name: Kustomize Manifest Update
     runs-on: ubuntu-latest
     if: >-
+      always()
+        &&
+      (
+        (needs.docker.result == 'success' && needs.docker_tag.result == 'skipped')
+        ||
+        (needs.docker.result == 'skipped' && needs.docker_tag.result == 'success')
+      )
+        &&
+      needs.test-unit.result == 'success'
+        &&
       (
         github.ref_name == 'master'
         || github.ref_name == 'development'
@@ -273,6 +315,7 @@ jobs:
       )
     needs:
       - docker
+      - docker_tag
       - test-unit
     environment:
       name: Demo
