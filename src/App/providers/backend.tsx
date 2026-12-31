@@ -65,6 +65,11 @@ export interface BackendProviderProps {
      * The nodes to wrap in this provider.
      */
     children: React.ReactNode
+
+    /**
+     * ID of the backend route being configured.
+     */
+    routeId: string
 }
 
 
@@ -81,29 +86,8 @@ export interface BackendProviderProps {
  * To use this provider directly {@link useBackendProvider} is available.
  * 
  * You should not ever need to declare this provider directly. This is
- * because when declaring your routes, as soon as a `backend_url` has been
- * supplied, this provider is automatically added via {@link BackendLayout}.
- * 
- * @example
- * 
- * ``` js
- * 
- * ...
- * 
- * return (
- *     <BackendProvider
- *         value = {
- *             metadata: apiRootMetadata,
- *             url = "https://my-backend-provider-url.tld/api/v2"
- *         }
- *     >
- *         <RouterProvider router={router} />
- *     </BackendProvider>
- * );
- * 
- * ...
- * 
- * ```
+ * because it will be updated automatically to the correct values when it
+ * loaded.
  * 
  * @summary Backend context provider.
  * 
@@ -112,44 +96,46 @@ export interface BackendProviderProps {
  * @since 0.13.0
  */
 export function BackendProvider({
+    routeId,
     children
 }: BackendProviderProps) {
 
     const routes: Array<RouteDescription> = useMatches();
 
-    const [ url, setURL ] = useState(null);
+    const [ backend, setBackend ] = useState({
+        url: null,
+        rootMetadata: null
+    });
 
-    const [ rootMetadata, setRootMetadata ] = useState(null);
+    const [ route, setRoute ] = useState(null);
 
     useEffect(() => {
 
-        if( routes.length > 0 && url === null ) {
+        for( let i = (routes.length - 1); i >= 0; i-- ) {
 
-            for( let i = (routes.length - 1); i >= 0;  i-- ) {
+            if(routes[i].id !== routeId ) continue
 
-                if( ! Object(routes[i]).hasOwnProperty('handle') ) continue;
+            if( ! Object.hasOwn(routes[i].handle ?? {}, 'backend_url') ) continue;
 
-                if( ! Object(routes[i].handle).hasOwnProperty('backend_url') ) continue;
+            setBackend({
+                url: routes[i].handle.backend_url,
+                rootMetadata: routes[i].handle.metadata ?? null
+            });
 
-                setURL(routes[i].handle.backend_url);
+            setRoute(routes[i])
 
-                if( ! Object(routes[i].handle).hasOwnProperty('metadata') ) continue;
-
-                setRootMetadata(routes[i].handle.metadata);
-
-                break;
-            }
+            break;
         }
-    }, []);
 
+    }, [routes]);
 
     return (
         <backendContext.Provider
             value = {{
-                rootMetadata: rootMetadata,
-                url: url
+                rootMetadata: backend.rootMetadata,
+                url: backend.url
             }}
-            >
+        >
             {children}
         </backendContext.Provider>
     );

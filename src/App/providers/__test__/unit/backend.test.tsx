@@ -1,5 +1,5 @@
 import { createRoutesStub, Outlet } from "react-router";
-import { BackendProvider, useBackendProvider } from "../../backend";
+import { useBackendProvider, backendContext } from "../../backend";
 import { render } from "@testing-library/react";
 
 
@@ -24,9 +24,14 @@ describe("Backend Provider", () => {
             {
                 Component: () => {
                     return (
-                        <BackendProvider >
+                        <backendContext.Provider
+                                    value = {{
+                                        rootMetadata: null,
+                                        url: 'some url'
+                                    }}
+                                >
                             <Outlet />
-                        </BackendProvider>
+                        </backendContext.Provider>
                     );
                 },
                 handle: {

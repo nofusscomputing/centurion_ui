@@ -10,7 +10,19 @@ import {
     NavbarContextProvider
 } from "../components/page/Navbar";
 
+/**
+ * 
+ * @summary Props for the BackendLayout
+ * @category Props
+ * @since 0.18.0
+ */
+export interface BackendLayoutProps {
 
+    /**
+     * ID of the backend route being configured.
+     */
+    routeId: string
+}
 
 /**
  * This layout is intended to be the component on any route that contains
@@ -22,10 +34,12 @@ import {
  * @category Layout
  * @since 0.13.0
  */
-const BackendLayout = (): React.JSX.Element => {
+const BackendLayout = ({
+    routeId
+}): React.JSX.Element => {
 
     return (
-        <BackendProvider>
+        <BackendProvider routeId={routeId}>
 
                 <Outlet />
 

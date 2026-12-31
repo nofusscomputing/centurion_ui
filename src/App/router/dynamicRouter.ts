@@ -88,7 +88,7 @@ const dynamicRouter = () => {
                     },
                     {
                         id: "root-backend",
-                        Component: pageComponents['backend'],
+                        Component: () => pageComponents['backend']({ routeId: "root-backend" }),
                         handle: {
                             backend_url: window.env.API_URL
                         },
