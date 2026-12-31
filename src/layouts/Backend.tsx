@@ -17,9 +17,6 @@ import {
  * handle `backend_url`. This is so that every child layout can obtain the
  * correct backend details.
  * 
- * This layout also contains the {@link NavbarContextProvider}. This is so that
- * navigation can be setup per provider.
- * 
  * @summary Backend layout
  * 
  * @category Layout
@@ -29,11 +26,9 @@ const BackendLayout = (): React.JSX.Element => {
 
     return (
         <BackendProvider>
-            <NavbarContextProvider>
 
                 <Outlet />
 
-            </NavbarContextProvider>
         </BackendProvider>
     );
 
