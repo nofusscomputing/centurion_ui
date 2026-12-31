@@ -54,7 +54,7 @@ export default async function jsonHttpRequest({
     }
 
     return await httpRequest({
-        body: body,
+        ...( body ? {body: body} : {} ),
         ...( credentials ? {credentials: credentials} : {} ),
         ...( referrerPolicy ? {referrerPolicy: referrerPolicy} : {} ),
         ...( mode ? {mode: mode} : {} ),

@@ -38,7 +38,6 @@ describe("httpJsonRequest", () => {
         {
             name: "Default",
             expected: {
-                body: null,
                 headers: {
                     "Accept": "application/json"
                 },
@@ -54,7 +53,6 @@ describe("httpJsonRequest", () => {
                 Authorization: "Bearer test-token",
             },
             expected: {
-                body: null,
                 headers: {
                     "Accept": "application/json",
                     Authorization: "Bearer test-token",
@@ -87,7 +85,6 @@ describe("httpJsonRequest", () => {
             name: "Credentials passed",
             credentials: "include",
             expected: {
-                body: null,
                 credentials: "include",
                 headers: {
                     "Accept": "application/json"
@@ -101,7 +98,6 @@ describe("httpJsonRequest", () => {
             name: "Signal passed",
             signal: abortSignal.signal,
             expected: {
-                body: null,
                 headers: {
                     "Accept": "application/json"
                 },
