@@ -96,7 +96,10 @@ export default async function useGithubFetcher({
 
         backend = useBackendProvider();
 
-        baseURL = backend.url;
+        if( backend.url ) {
+        
+            baseURL = backend.url;
+        }
 
     } catch (err) {
 
