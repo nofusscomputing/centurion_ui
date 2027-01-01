@@ -152,6 +152,10 @@ const FormField = ({
 
             field_value = Number(field_value);
 
+        } else if( _event.target.type === 'select-one' ) {
+
+            field_value = field;
+
         } else if( _event.target.type === 'select-multiple' ) {
 
             let select_val = Array();
@@ -185,17 +189,17 @@ const FormField = ({
                             aria-label = {fieldName}
                             id = {`${fieldName}-${objectData?.id}-${randomRef}-${objectMetadata.name}`}
                             key = {`${fieldName}-${randomRef}-${objectMetadata.name}`}
-                            name = {fieldName}
+                            name = {fieldName + '-switch'}
                             defaultChecked={fieldData}
                             onChange = {handleFieldChange}
                             ouiaId="BasicSwitch"
                         />
                         <input
-                            type="hidden"
-                            id={'fieldName'}
-                            name={'fieldName'}
-                            value={
-                                fieldState ? String(fieldState) : String(fieldData)
+                            type = "hidden"
+                            id = {`${fieldName}-${objectData?.id}-${randomRef}-${objectMetadata.name}`}
+                            name = {fieldName}
+                            value = {
+                                fieldState ? String(fieldState) : ''
                             }
                         />
                     </>
