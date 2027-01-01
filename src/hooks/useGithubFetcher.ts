@@ -88,6 +88,10 @@ export default async function useGithubFetcher({
 
     let returnData = null
 
+    const versionParam = params?.version ? `/${params?.version}/` : '/_/'
+
+    if( String(url).includes(versionParam) ) url = String(url).replace(versionParam,'/')
+
     try {
 
         backend = useBackendProvider();
