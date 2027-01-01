@@ -18,7 +18,7 @@ import
         StateIcon
 } from "../../components/StateSplash"
 
-import useDjangoFetcher from "../../hooks/useDjangoFetcher"
+import useMetadataFetcher from "../../hooks/useMetadataFetcher"
 
 import NotificationLayout from "../../layouts/Notifications"
 import PageContent from "../../layouts/PageContent"
@@ -187,16 +187,18 @@ const dynamicRouter = ({
                 }
 
 
-                if( id !== null && url !== null ) {
+                if(
+                    matches.length > 0
+                    && Object.hasOwn(route, 'handle')
+                ) {
 
-                    const { apiMetadata, apiData } = await useDjangoFetcher({
-                        url: url,
-                        baseURL: window.env.API_URL,
-                        onlyMetadata: true,
+                    const metadata = await useMetadataFetcher({
+                        url: path.split(route.path)[1],
+                        baseURL: route.handle.backend_url + path.split(route.path)[0] + route.path + '/',
                         signal: signal
                     });
 
-                    const data = await apiMetadata.clone().json();
+                    const data = await metadata.clone().json();
 
                     let routeToUpdate: RouteDescription;
 
