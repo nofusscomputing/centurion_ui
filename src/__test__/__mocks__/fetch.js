@@ -6,15 +6,28 @@ import fs from 'fs/promises';
 // global.fetch = jest.fn(async (url, options) => {
 global.fetch = jest.fn(async (src, options) => {
 
-    const filePath = String(src).replace(window.env.API_URL, '/');
-    const method = String(options.method).toUpperCase();
+    let filePath
 
-    const demoRootPath = `${process.cwd()}/includes/usr/share/nginx/html/mock/api/v2`
+    if( String(src).startsWith('/') ) {
+
+        filePath = src
+
+    } else {
+
+        const rootFilePath = String(src).replace(window.env.API_URL, '/');
+        const method = String(options.method).toUpperCase();
+
+        const demoRootPath = `${process.cwd()}/includes/usr/share/nginx/html/mock/api/v2`
+
+        filePath = `${demoRootPath}${rootFilePath}${method}.json`
+
+    }
+
 
     let data;
 
     try {
-        data = await fs.readFile(`${demoRootPath}${filePath}${method}.json`, 'utf-8');
+        data = await fs.readFile(filePath, 'utf-8');
     } catch (err) {
         return {
             ok: false,
