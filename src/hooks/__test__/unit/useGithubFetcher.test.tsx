@@ -20,7 +20,7 @@ import { render } from "@testing-library/react";
 describe("useGithubFetcher", () => {
 
     const api_url = "http://localhost/api/v2";
-    const uiURL = "http://localhost/some-path";
+    const uiURL = "http://localhost/some-path/";
 
     const baseURL = api_url;
 
@@ -92,7 +92,7 @@ describe("useGithubFetcher", () => {
             expect(fetch).toHaveBeenCalledWith({
                 method: "GET",
                 signal: null,
-                url: "a url would normally go here" + 'index.md',
+                url: "ignore-me" + 'index.md',
             })
     
             
@@ -120,7 +120,7 @@ describe("useGithubFetcher", () => {
                 expected: {
                     method: "GET",
                     signal: null,
-                    url: `${baseURL}${URLSanitize(uiURL)}/index.md`
+                    url: `${baseURL}${URLSanitize(uiURL)}index.md`
                 }
             },
             {
@@ -130,17 +130,17 @@ describe("useGithubFetcher", () => {
                 expected: {
                     method: "GET",
                     signal: abortSignal.signal,
-                    url: `${baseURL}${URLSanitize(uiURL)}/index.md`
+                    url: `${baseURL}${URLSanitize(uiURL)}index.md`
                 }
             },
             {
                 name: "Non-index markdown document",
                 params: { 'mdFile': "nonIndexDocument" },
-                url: `${uiURL}/nonIndexDocument`,
+                url: `${uiURL}nonIndexDocument`,
                 expected: {
                     method: "GET",
                     signal: null,
-                    url: `${baseURL}${URLSanitize(uiURL)}/nonIndexDocument.md`
+                    url: `${baseURL}${URLSanitize(uiURL)}nonIndexDocument.md`
                 }
             }
         ]

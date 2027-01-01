@@ -116,9 +116,7 @@ export default async function useGithubFetcher({
 
     } else {
 
-        let mdDocumentName = params?.mdFile ? (
-            String(url).endsWith(params.mdFile) ? '.md' : `${params.mdFile}.md`
-        ) : ( String(url).endsWith('/') ? 'index.md' : '/index.md' )
+        let mdDocumentName = String(url).endsWith('/') ? 'index.md' : '.md'
 
         const options: HTTPNamedParams = {
             signal: signal,
