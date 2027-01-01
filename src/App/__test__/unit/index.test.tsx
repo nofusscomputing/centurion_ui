@@ -26,7 +26,7 @@ describe("App creates routes", () => {
 
     test("Dynamic router used",() => {
 
-        render( <App />);
+        render( <App rootMetadata={{'key': 'value'}} />);
 
 
         expect(dynamicRouter).toHaveBeenCalledTimes(1);
@@ -35,9 +35,9 @@ describe("App creates routes", () => {
 
     test("Dynamic router has no args",() => {
 
-        render( <App />);
+        render( <App rootMetadata={{'key': 'value'}} />);
 
 
-        expect(dynamicRouter).toHaveBeenCalledWith();
+        expect(dynamicRouter).toHaveBeenCalledWith({"rootMetadata": {"key": "value"}});
     });
 });

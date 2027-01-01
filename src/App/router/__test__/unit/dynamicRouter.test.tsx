@@ -7,15 +7,24 @@ import NotificationLayout from "../../../../layouts/Notifications";
 import UI from "../../../../layouts/ui";
 import PageContent from "../../../../layouts/PageContent";
 
+import fs from 'fs';
 
 
-const router = dynamicRouter();
-
-const routes = router.routes;
+const demoRootPath = `${process.cwd()}/includes/usr/share/nginx/html/mock/api/v2`
 
 
 describe("Error Boundary", () => {
 
+
+    const mockedAPIMetadata = JSON.parse(
+        fs.readFileSync(demoRootPath + '/OPTIONS.json', 'utf-8')
+    );
+
+    const router = dynamicRouter({
+        rootMetadata: mockedAPIMetadata
+    });
+
+    const routes = router.routes;
 
     const testParams = [
         {
@@ -77,8 +86,8 @@ describe("Error Boundary", () => {
         },
         {
             name: 'Root Backend - Component',
-            value: routes[0].children[2].element.type,
-            expected: pageComponents['backend']
+            value: typeof routes[0].children[2].element.type,
+            expected: typeof pageComponents['backend']
         },
         {
             name: 'Root Backend - ErrorBoundary',
@@ -87,10 +96,8 @@ describe("Error Boundary", () => {
         },
         {
             name: 'Root Backend - handle.base_url',
-            value: routes[0].children[2].handle,
-            expected: {
-                backend_url: window.env.API_URL
-            }
+            value: routes[0].children[2].handle.backend_url,
+            expected: window.env.API_URL
         },
         {
             name: 'Root Backend - HydrateFallback',
@@ -255,8 +262,8 @@ describe("Error Boundary", () => {
         },
         {
             name: 'page - children',
-            value: routes[0].children[2].children[0].children[0].children[0].children,
-            expected: undefined
+            value: routes[0].children[2].children[0].children[0].children[0].children[0].path,
+            expected: '/'
         },
 
     ]

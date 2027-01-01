@@ -28,7 +28,22 @@ import UI from "../../layouts/ui"
 import {
     RouteDescription
 } from "../../types/backend/apiMetadata/RouteDescriptions"
+import {
+    apiRootMetadata
+} from "../../types/backend/apiMetadata/root"
 
+
+/**
+ * @summary apiMetadata that has already been fetched.
+ * 
+ * @category Params
+ * @since 0.18.0
+ */
+export interface dynamicRouterNamedParams {
+
+    rootMetadata: apiRootMetadata
+
+}
 
 
 /**
@@ -54,7 +69,13 @@ import {
  * @see {@link RouteComponentDescription} `backend` for backend_url auto setting of component.
  * @since 0.13.0
  */
-const dynamicRouter = () => {
+const dynamicRouter = ({
+    rootMetadata
+}: dynamicRouterNamedParams ) => {
+
+    const rootRoutes = routesFromObject({
+        routes: rootMetadata.routes,
+    })
 
     const routes: RouteObject[] = [
             {
@@ -90,7 +111,8 @@ const dynamicRouter = () => {
                         id: "root-backend",
                         Component: () => pageComponents['backend']({ routeId: "root-backend" }),
                         handle: {
-                            backend_url: window.env.API_URL
+                            backend_url: window.env.API_URL,
+                            metadata: rootMetadata
                         },
                         children: [
                             {
@@ -108,6 +130,7 @@ const dynamicRouter = () => {
                                                 Component: PageContent,
                                                 ErrorBoundary: RouteErrorBoundary,
                                                 HydrateFallback: () => StateSplash({titleText: "Loading Page Content", icon: StateIcon.loading }),
+                                                children: rootRoutes
                                             }
                                         ]
                                     }
