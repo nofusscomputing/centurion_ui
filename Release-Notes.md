@@ -1,3 +1,10 @@
+## v0.18.0
+
+- Add metadata fetching to GitHub fetcher
+
+- Fix Markdown HTMLWhitelist plugin. now HTML `details`, `summary` and `span` actually render correctly.
+
+
 ## v0.15.0
 
 - Navigation Context Provider moved to the BackEnd layout.

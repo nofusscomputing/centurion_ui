@@ -407,7 +407,7 @@ describe("FormField", () => {
                 />
             );
 
-            const rendered = container.querySelector(`${htmlFieldType( options.fields["field"].type )}[name="field"]`)
+            const rendered = container.querySelector(`${htmlFieldType( options.fields["field"].type )}[name="field${ options.fields["field"].type === 'Boolean' ? '-switch' : '' }"]`)
 
             // Field must exist in data
             expect(String(rendered.outerHTML).replace("\n", '')).not.toBe('')
@@ -675,7 +675,7 @@ describe("FormField", () => {
                 />
             );
 
-            const rendered = container.querySelector(`${htmlFieldType( options.fields["field"].type )}[name="field"]`)
+            const rendered = container.querySelector(`${htmlFieldType( options.fields["field"].type )}[name="field${ options.fields["field"].type === 'Boolean' ? '-switch' : '' }"]`)
 
             // Field must exist in data
             expect(String(rendered.outerHTML).replace("\n", '')).not.toBe('')

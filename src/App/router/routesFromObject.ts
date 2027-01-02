@@ -159,7 +159,7 @@ export function routesFromObject({
                     
                     if( hasBackendURL ) {
 
-                        builtRoute["Component"] = pageComponents['backend'];
+                        builtRoute["Component"] = () => pageComponents['backend']({ routeId: route.id });
 
                     }
 

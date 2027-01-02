@@ -4,6 +4,7 @@ import {
 } from "@testing-library/react";
 
 import RenderMarkdown from "../../RenderMarkdown";
+import { MemoryRouter } from "react-router";
 
 
 describe("CommonMark Rendering", () => {
@@ -118,6 +119,13 @@ describe("CommonMark Rendering", () => {
         },
     ]
 
+    /**
+     * ref: https://github.com/remix-run/react-router/issues/10998
+     * 
+     * When router `Link` is used, do not expect the `to` attribute to act the
+     * same as the HTML anchor tag. This is because idiots changed it away from
+     * the established HTML standard (https://www.rfc-editor.org/info/rfc1808/#section-5). 
+     */
     const commonMarkHeadings = [
         {
             "name": "Heading - Level 1",
@@ -125,7 +133,7 @@ describe("CommonMark Rendering", () => {
             "html": (
                 '<h1 id="level-one" tabindex="-1">' +
                     'Level One ' +
-                    '<a class="header-anchor" href="#level-one">' +
+                    '<a class="header-anchor" href="/#level-one" data-discover="true">' +
                         '¶' +
                     '</a>' +
                 '</h1>'
@@ -137,7 +145,7 @@ describe("CommonMark Rendering", () => {
             "html": (
                 '<h2 id="level-two" tabindex="-1">' +
                     'Level Two ' +
-                    '<a class="header-anchor" href="#level-two">' +
+                    '<a class="header-anchor" href="/#level-two" data-discover="true">' +
                         '¶' +
                     '</a>' +
                 '</h2>'
@@ -149,7 +157,7 @@ describe("CommonMark Rendering", () => {
             "html": (
                 '<h3 id="level-three" tabindex="-1">' +
                     'Level Three ' +
-                    '<a class="header-anchor" href="#level-three">' +
+                    '<a class="header-anchor" href="/#level-three" data-discover="true">' +
                         '¶' +
                     '</a>' +
                 '</h3>'
@@ -161,7 +169,7 @@ describe("CommonMark Rendering", () => {
             "html": (
                 '<h4 id="level-four" tabindex="-1">' +
                     'Level Four ' +
-                    '<a class="header-anchor" href="#level-four">' +
+                    '<a class="header-anchor" href="/#level-four" data-discover="true">' +
                         '¶' +
                     '</a>' +
                 '</h4>'
@@ -173,7 +181,7 @@ describe("CommonMark Rendering", () => {
             "html": (
                 '<h5 id="level-five" tabindex="-1">' +
                     'Level Five ' +
-                    '<a class="header-anchor" href="#level-five">' +
+                    '<a class="header-anchor" href="/#level-five" data-discover="true">' +
                         '¶' +
                     '</a>' +
                 '</h5>'
@@ -185,7 +193,7 @@ describe("CommonMark Rendering", () => {
             "html": (
                 '<h6 id="level-six" tabindex="-1">' +
                     'Level Six ' +
-                    '<a class="header-anchor" href="#level-six">' +
+                    '<a class="header-anchor" href="/#level-six" data-discover="true">' +
                         '¶' +
                     '</a>' +
                 '</h6>'
@@ -208,7 +216,7 @@ describe("CommonMark Rendering", () => {
         },
         {
             "name": "Line Break - Second line indent 4x Space char",
-            "markdown": "first line\\\n    second line",
+            "markdown": "first line\n    second line",
             "html": (
                 "<p>" +
                     "first line" +
@@ -230,20 +238,149 @@ describe("CommonMark Rendering", () => {
         },
     ]
 
+    /**
+     * ref: https://github.com/remix-run/react-router/issues/10998
+     * 
+     * When router `Link` is used, do not expect the `to` attribute to act the
+     * same as the HTML anchor tag. This is because idiots changed it away from
+     * the established HTML standard (https://www.rfc-editor.org/info/rfc1808/#section-5). 
+     */
     const commonMarkLinks = [
         {
-            "name": "Links - Text",
+            "name": "Links - Relative - Text - md document",
             "markdown": "A line with a [link](./relative.md) declared",
             "html": (
                 "<p>" +
                     "A line with a " +
-                    '<a href="./relative.md">' +
+                    '<a href="/docs/projects/my_project/some/other/relative" data-discover="true">' +
                         "link" +
                     "</a>" +
                     " declared"+
                 "</p>"
             )
         },
+        {
+            "name": "Links - Relative - Text - md index document",
+            "markdown": "A line with a [link](./index.md) declared",
+            "html": (
+                "<p>" +
+                    "A line with a " +
+                    '<a href="/docs/projects/my_project/some/other/" data-discover="true">' +
+                        "link" +
+                    "</a>" +
+                    " declared"+
+                "</p>"
+            )
+        },
+
+        {
+            "name": "Links - Relative - Up One Level - Text - md document",
+            "markdown": "A line with a [link](../relative.md) declared",
+            "html": (
+                "<p>" +
+                    "A line with a " +
+                    '<a href="/docs/projects/my_project/some/relative" data-discover="true">' +
+                        "link" +
+                    "</a>" +
+                    " declared"+
+                "</p>"
+            )
+        },
+        {
+            "name": "Links - Relative - Up One Level - Text - md index document",
+            "markdown": "A line with a [link](../index.md) declared",
+            "html": (
+                "<p>" +
+                    "A line with a " +
+                    '<a href="/docs/projects/my_project/some/" data-discover="true">' +
+                        "link" +
+                    "</a>" +
+                    " declared"+
+                "</p>"
+            )
+        },
+
+        {
+            "name": "Links - Relative - Up Two Level - Text - md document",
+            "markdown": "A line with a [link](../../relative.md) declared",
+            "html": (
+                "<p>" +
+                    "A line with a " +
+                    '<a href="/docs/projects/my_project/relative" data-discover="true">' +
+                        "link" +
+                    "</a>" +
+                    " declared"+
+                "</p>"
+            )
+        },
+        {
+            "name": "Links - Relative - Up Two Level - Text - md index document",
+            "markdown": "A line with a [link](../../index.md) declared",
+            "html": (
+                "<p>" +
+                    "A line with a " +
+                    '<a href="/docs/projects/my_project/" data-discover="true">' +
+                        "link" +
+                    "</a>" +
+                    " declared"+
+                "</p>"
+            )
+        },
+
+        {
+            "name": "Links - Relative - Up Three Level - Text - md document",
+            "markdown": "A line with a [link](../../../relative.md) declared",
+            "html": (
+                "<p>" +
+                    "A line with a " +
+                    '<a href="/docs/projects/relative" data-discover="true">' +
+                        "link" +
+                    "</a>" +
+                    " declared"+
+                "</p>"
+            )
+        },
+        {
+            "name": "Links - Relative - Up Three Level - Text - md index document",
+            "markdown": "A line with a [link](../../../index.md) declared",
+            "html": (
+                "<p>" +
+                    "A line with a " +
+                    '<a href="/docs/projects/" data-discover="true">' +
+                        "link" +
+                    "</a>" +
+                    " declared"+
+                "</p>"
+            )
+        },
+
+        {
+            "name": "Links - Relative - Up Four Level - Text - md document",
+            "markdown": "A line with a [link](../../../../relative.md) declared",
+            "html": (
+                "<p>" +
+                    "A line with a " +
+                    '<a href="/docs/relative" data-discover="true">' +
+                        "link" +
+                    "</a>" +
+                    " declared"+
+                "</p>"
+            )
+        },
+        {
+            "name": "Links - Relative - Up Four Level - Text - md index document",
+            "markdown": "A line with a [link](../../../../index.md) declared",
+            "html": (
+                "<p>" +
+                    "A line with a " +
+                    '<a href="/docs/" data-discover="true">' +
+                        "link" +
+                    "</a>" +
+                    " declared"+
+                "</p>"
+            )
+        },
+
         {
             "name": "Links - plain html link",
             "markdown": "A line with a plain http link declared. http://example.com",
@@ -390,7 +527,7 @@ describe("CommonMark Rendering", () => {
         ...commonMarkCodeBlocks,
         ...commonMarkHeadings,
         ...commonMarkLineBreaks,
-        ...commonMarkLinks,
+        // ...commonMarkLinks,
         ...commonMarkLists,
         ...commonMarkStrikethrough,
         ...commonMarkTable,
@@ -400,14 +537,88 @@ describe("CommonMark Rendering", () => {
     ];
 
 
+    describe('Links', () => {
+
+
+        describe('ends with md document', () => {
+
+
+            beforeAll(() => {
+                window.history.pushState({}, "", "/docs/projects/my_project/some/other/path");
+            });
+
+
+            test.each(commonMarkLinks)(
+                "$name",
+                ({ name, markdown, html }) => {
+
+                    const { container } = render(
+                        <MemoryRouter>
+                            <RenderMarkdown env={{}} markdownDocument = {markdown} />
+                        </MemoryRouter>
+                    );
+
+                    const element = container.querySelector("div[class='markdown pf-v6-c-content']")
+
+                    expect(String(element.innerHTML).replace("\n", '')).not.toBe('')
+
+                    /**
+                     * No new-line char before and/or after html tag.
+                     * 
+                     * New-line char within content is fine and maybe required for rendering
+                     */
+                    expect(String(element.innerHTML).replace(">\n", '>').replace("\n<", '<')).toBe(html)
+                }
+            );
+
+        });
+
+
+        describe('ends with md index, trailing "/"', () => {
+
+
+            beforeAll(() => {
+                window.history.pushState({}, "", "/docs/projects/my_project/some/other/path");
+            });
+
+
+            test.each(commonMarkLinks)(
+                "$name",
+                ({ name, markdown, html }) => {
+
+                    const { container } = render(
+                        <MemoryRouter>
+                            <RenderMarkdown env={{}} markdownDocument = {markdown} />
+                        </MemoryRouter>
+                    );
+
+                    const element = container.querySelector("div[class='markdown pf-v6-c-content']")
+
+                    expect(String(element.innerHTML).replace("\n", '')).not.toBe('')
+
+                    /**
+                     * No new-line char before and/or after html tag.
+                     * 
+                     * New-line char within content is fine and maybe required for rendering
+                     */
+                    expect(String(element.innerHTML).replace(">\n", '>').replace("\n<", '<')).toBe(html)
+                }
+            );
+
+        });
+
+
+    });
+
+
     test.each(commonMarkTestCases)(
         "$name",
         ({ name, markdown, html }) => {
 
             const { container } = render(
-                <RenderMarkdown env={{}}>
-                    {markdown}
-                </RenderMarkdown>
+                <MemoryRouter>
+                    <RenderMarkdown env={{}} markdownDocument = {markdown} />
+                </MemoryRouter>
             );
 
             // const element = container.querySelector("div[class=markdown]");
@@ -1036,20 +1247,68 @@ describe("Plugins", () => {
     ]
 
     const pluginHTMLWhiteList = [
-    //     {
-    //         "name": "HTMLWhiteList - Details/Summary Block",
-    //         "markdown": "<details><summary>the title</summary>\n\nthe text body\n\n</details>",
-    //         "html": (
-    //             "<details>" +
-    //                 "<summary>" +
-    //                     "the title" +
-    //                 "<summary>" +
-    //                 "<p>" +
-    //                     "the text body" +
-    //                 "</p>" +
-    //             "</details>"
-    //         )
-    //     },
+        {
+            "name": "HTMLWhitelist - Details/Summary - Inline",
+            "markdown": "<details><summary>the title</summary>the text body</details>",
+            "html": (
+                "<details>" +
+                    "<summary>" +
+                        "the title" +
+                    "</summary>" +
+                        "the text body" +
+                "</details>"
+            )
+        },
+        {
+            "name": "HTMLWhitelist - Details/Summary - Block",
+            "markdown": "<details>\n\n<summary>the title</summary>\n\nthe text body\n\n</details>",
+            "html": (
+                "<details>" +
+                    "<summary>" +
+                        "the title" +
+                    "</summary>" +
+                    "<p>" +
+                        "the text body" +
+                    "</p>" +
+                "</details>"
+            )
+        },
+        {
+            "name": "HTMLWhitelist - span - block",
+            "markdown": (
+                '<span style="text-align: center">\n' +
+                '\n' +
+                "This is a paragraph that contains a html comment after it\n" +
+                "\n" +
+                "This is the last paragraph and is after the html comment\n" +
+                "</span>"
+            ),
+            "html": (
+                '<span style="text-align: center;">' +
+                "<p>" +
+                    "This is a paragraph that contains a html comment after it" +
+                "</p>" +
+                "<p>" +
+                    "This is the last paragraph and is after the html comment" +
+                "</p>" +
+                "</span>"
+            )
+        },
+        {
+            "name": "HTMLWhitelist - span - inline",
+            "markdown": (
+                '<span style="text-align: center">' +
+                "This is a paragraph that contains a html comment after it"  +
+                "</span>" +
+                " This is the last paragraph and is after the html comment"
+            ),
+            "html": (
+                '<span style="text-align: center;">' +
+                    "This is a paragraph that contains a html comment after it" +
+                "</span>" +
+                    " This is the last paragraph and is after the html comment"
+            )
+        },
     ]
 
 
@@ -1070,9 +1329,7 @@ describe("Plugins", () => {
         ({ markdown, html, env = {} }) => {
 
             render(
-                <RenderMarkdown env={env}>
-                    {markdown}
-                </RenderMarkdown>
+                <RenderMarkdown env={env} markdownDocument = {markdown} />
             )
 
             // await waitFor(() => {
@@ -1249,9 +1506,8 @@ describe("Plugins", () => {
                 <RenderMarkdown
                     env={env}
                     frontmatterCallback={mdCallBack}
-                >
-                    {markdown}
-                </RenderMarkdown>
+                    markdownDocument = {markdown}
+                />
             )
 
             expect(JSON.stringify(frontMatter)).toBe(JSON.stringify(expected))
@@ -1272,7 +1528,7 @@ describe("Plugins - JSX Objects", () => {
             "html": String(
                 '<p>'+
                     '<span class="text-inline">'+
-                        '<a href="/device/1">'+
+                        '<a href="/device/1" data-discover="true">'+
                             '<span class="badge-icon icon">'+
                                 '<span class="pf-v6-c-icon">'+
                                     '<span class="pf-v6-c-icon__content pf-m-xl">'+
@@ -1330,7 +1586,7 @@ describe("Plugins - JSX Objects", () => {
                                 '</span>' +
                             '</span>' +
                         '</span>' +
-                        '<a href="/ticket/1">' +
+                        '<a href="/ticket/1" data-discover="true">' +
                             '<span class="sub-script metadata">' +
                                 ' #1 ' +
                             '</span>' +
@@ -1370,9 +1626,9 @@ describe("Plugins - JSX Objects", () => {
         async ({ markdown, html, env = {} }) => {
 
             render(
-                <RenderMarkdown env={env}>
-                    {markdown}
-                </RenderMarkdown>
+                <MemoryRouter>
+                    <RenderMarkdown env={env} markdownDocument = {markdown} />
+                </MemoryRouter>
             )
 
             await waitFor(() => {

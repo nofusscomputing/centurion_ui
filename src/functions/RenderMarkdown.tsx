@@ -6,12 +6,9 @@ import
         useState
 } from 'react';
 
-
-
 import {
-    renderToString
-} from 'react-dom/server'
-
+    Link
+} from 'react-router';
 
 import hljs from 'highlight.js'
 
@@ -117,25 +114,46 @@ const ADDITIONAL_ATTRIBUTES = {
 };
 
 
-
+/**
+ * @summary Turns markdownIt attrs into props
+ * 
+ * @category Function
+ * @since 0.1.0
+ */
 function attrsToProps(attrs) {
 
     if (!attrs) return {};
 
-    const props = {};
+    const props: {[key: string]: any} = {};
 
-    for (const [name, value] of attrs) {
+    for (let [name, value] of attrs) {
+
+        name = String(name).trim()
+        value = String(value).trim()
 
         if( name === undefined || value === undefined ) continue;
         else if (name === "class") props.className = value;
         else if (name === "style") {
 
             // convert to jsx styles
-            let convertedValue = String(value).replace(/-([a-z])/g, (_, c) => c.toUpperCase())
-            // split to obtain key value of style
-            convertedValue = String(convertedValue).split(':')
+            props.style = {};
 
-            props.style = {[convertedValue[0]]: convertedValue[1]}
+            for (const declaration of value.split(';')) {
+
+                const separator = declaration.indexOf(':');
+
+                if (separator === -1) continue;
+
+                const property = declaration.slice(0, separator).trim();
+                const propertyValue = declaration.slice(separator + 1).trim();
+
+                if (!property || !propertyValue) continue;
+
+                const convertedName = property.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+
+                props.style[convertedName] = propertyValue;
+
+            }
 
         }
         else if (name === "tabindex") props.tabIndex = value;
@@ -276,13 +294,52 @@ function tokensToJSX(tokens, depth = 0) {
 
         if (token.type.endsWith("_open") && Tag) {
 
-            const props = { ...attrsToProps([...(token.attrs || []), ...(ADDITIONAL_ATTRIBUTES[token.tag] || [])]) };
+            let element
 
-            const element = { Tag, props, children: [] };
+            let props
 
-            stack[stack.length - 1].children.push(element);
+            if( Tag === 'a' ) {
+                /**
+                 * Update HTML anchor tags to use react-router.Link
+                 */
 
-            stack.push(element);
+                let group_attrs = []
+
+                for( let group of token.attrs ) {
+
+                    let attrs = []
+
+                    for( let attr of group) {
+                        if( attr === 'href') {
+
+                            attrs.push('to');
+                            continue;
+
+                        }
+
+                        attrs.push(attr);
+
+
+                    }
+
+                    group_attrs.push(attrs);
+                }
+
+                props = { ...attrsToProps([...(group_attrs || []), ...(ADDITIONAL_ATTRIBUTES[token.tag] || [])]) };
+
+                element = { Tag: Link, props, children: [] };
+
+            } else {
+
+                props = { ...attrsToProps([...(token.attrs || []), ...(ADDITIONAL_ATTRIBUTES[token.tag] || [])]) };
+
+                element = { Tag, props, children: [] };
+
+            }
+
+                stack[stack.length - 1].children.push(element);
+
+                stack.push(element);
 
         } else if( (token.type === 'fence' || token.type === 'code_block') && token.tag === 'code' ) {
 
@@ -449,7 +506,7 @@ function tokensToJSX(tokens, depth = 0) {
              * Capture tokens not parsed above. Something's clearly changed
              * As this error is not supposed to display.
              */
-            console.warn(unknownToken)
+            console.warn('Unknown Token', unknownToken)
 
 
         }
@@ -488,13 +545,158 @@ function tokensToJSX(tokens, depth = 0) {
 }
 
 
+
+/**
+ * 
+ * @summary Updates all markdown links so they render correctly
+ * 
+ * @category Function
+ * @since 0.18.0
+ */
+function preRenderHyperlinkUpdate({ markdown }) {
+
+    let updatedMarkdown = markdown
+
+
+    let relativeReplace = document.location.pathname
+    let cleanURL = document.location.pathname
+    let idLink = ''
+
+    if( String(relativeReplace).includes('#') ) {
+    
+        idLink = relativeReplace.split('#')[1]
+
+        relativeReplace = relativeReplace.split('#')[0]
+        cleanURL = relativeReplace
+    
+    }
+
+
+    let pathSplit = String(relativeReplace).split('/')
+    let relativeReplaceTwo = relativeReplace
+    let relativeReplaceThree = relativeReplace
+    let relativeReplaceFour = relativeReplace
+
+    if( cleanURL.endsWith('/') ) {
+
+        pathSplit = String(relativeReplace).substring(1).substring(0, String(document.location.pathname).length -2).split('/')
+
+        relativeReplace = String(cleanURL.substring(
+            0, String(cleanURL).length - 1
+        )).split(
+            `/${pathSplit[pathSplit.length - 1]}/`
+        )[0]
+
+        relativeReplaceTwo = String(cleanURL.substring(
+            0, String(cleanURL).length - 1
+        )).split(
+            `/${pathSplit[pathSplit.length - 3]}/`
+        )[0]
+
+        relativeReplaceThree = String(cleanURL.substring(
+            0, String(cleanURL).length - 1
+        )).split(
+            `/${pathSplit[pathSplit.length - 4]}/`
+        )[0]
+
+        relativeReplaceFour = String(cleanURL.substring(
+            0, String(cleanURL).length - 1
+        )).split(
+            `/${pathSplit[pathSplit.length - 5]}/`
+        )[0]
+
+    } else {
+
+        relativeReplace = String(cleanURL).split(
+            new RegExp(`\\/${pathSplit[pathSplit.length - 2]}(?=\\/|$)`)
+        )[0]
+
+        relativeReplaceTwo = String(cleanURL).split(
+            new RegExp(`\\/${pathSplit[pathSplit.length - 3]}(?=\\/|$)`)
+        )[0]
+
+        relativeReplaceThree = String(cleanURL).split(
+            new RegExp(`\\/${pathSplit[pathSplit.length - 4]}(?=\\/|$)`)
+        )[0]
+
+        relativeReplaceFour = String(cleanURL).split(
+            new RegExp(`\\/${pathSplit[pathSplit.length - 5]}(?=\\/|$)`)
+        )[0]
+
+        cleanURL = String(cleanURL).split(
+            new RegExp(`\\/${pathSplit[pathSplit.length - 1]}(?=\\/|$)`)
+        )[0]
+
+        cleanURL = `${cleanURL}/`
+
+    }
+
+    updatedMarkdown = String(
+        updatedMarkdown
+    ).replaceAll(
+        '(./', `(${cleanURL}`
+    ).replaceAll(
+        '(../../../../', 
+        `(${relativeReplaceFour}/`
+    ).replaceAll(
+        '(../../../', 
+        `(${relativeReplaceThree}/`
+    ).replaceAll(
+        '(../../', 
+        `(${relativeReplaceTwo}/`
+    ).replaceAll(
+        '(../', 
+        `(${relativeReplace}/`
+    ).replaceAll(
+        'index.md)', ')'
+    ).replaceAll(
+        /\.md(#[a-zA-Z0-9\-_]+)?\)/g, '$1)'
+    )
+
+
+    return updatedMarkdown
+}
+
+
+
+/**
+ * @summary Named params for RenderMarkdown
+ */
+export interface RenderMarkdownNamedParams {
+
+    className?: string
+
+    env: object
+
+    full_width?: boolean
+
+    frontmatterCallback?
+
+    /**
+     * The markdown document to render
+     * 
+     * @since 0.18.0
+     */
+    markdownDocument: string
+}
+
+
+
+/**
+ * 
+ * @summary Render a markdown document
+ * 
+ * @category Function
+ * @expandType RenderMarkdownNamedParams
+ * @since 0.1.0
+ */
 export default function RenderMarkdown({
-    children,
     className = null,
     env,
     full_width=false,
-    frontmatterCallback = null
-}) {
+    frontmatterCallback = null,
+    markdownDocument
+}: RenderMarkdownNamedParams) {
 
     const [tokens, setTokens] = useState([]);
 
@@ -520,20 +722,21 @@ export default function RenderMarkdown({
 
     useEffect(() => {
 
-        if (typeof children !== "string") {
+        if (typeof markdownDocument !== "string") {
 
             setTokens([]);
 
             return;
         }
 
+        const updatedMarkdown = preRenderHyperlinkUpdate({ markdown: markdownDocument })
 
-        const parsed = md.parse(children, env);
+        const parsed = md.parse(updatedMarkdown, env);
 
         setTokens(parsed);
 
     }, [
-        children,
+        markdownDocument,
         env
     ]);
 

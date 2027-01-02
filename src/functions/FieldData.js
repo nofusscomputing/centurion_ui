@@ -287,9 +287,11 @@ export default function FieldData({
 
                 field_data = (
                     <Content isEditorial={true}>
-                        <RenderMarkdown env={{}} full_width={full_width}>
-                            {markdown}
-                        </RenderMarkdown>
+                        <RenderMarkdown
+                            env={{}}
+                            full_width={full_width}
+                            markdownDocument = {markdown}
+                        />
                     </Content>
                 )
 
@@ -339,9 +341,10 @@ export default function FieldData({
 
                 field_data = (
                     <Content isEditorial={true}>
-                        <RenderMarkdown env={data_field.render ?? {}}>
-                            {data_field.markdown}
-                        </RenderMarkdown>
+                        <RenderMarkdown
+                            env={data_field.render ?? {}}
+                            markdownDocument = {data_field.markdown}
+                        />
                     </Content>
                 )
 

@@ -3,7 +3,22 @@ import {
     HTTPNamedParams
 } from "./http";
 
+/**
+ * 
+ * @summary Adds in addition to json, text for accept request header.
+ * 
+ * @category Params
+ * @since 0.18.0
+ */
+export interface jsonHttpNamedParams extends HTTPNamedParams {
 
+    /**
+     * Add `text/plain` to accept header.
+     * 
+     * @since 0.18.0
+     */
+    acceptText?: boolean
+}
 /**
  * This object is intended to serve as the single point for all HTTP requests
  * that are expected to send / receive json data.
@@ -35,6 +50,7 @@ import {
  * @since 0.13.0
  */
 export default async function jsonHttpRequest({
+    acceptText = false,
     body = null,
     credentials = undefined,
     referrerPolicy = undefined,
@@ -43,7 +59,7 @@ export default async function jsonHttpRequest({
     method = 'GET',
     signal = null,
     url,
-}: HTTPNamedParams): Promise<Response> {
+}: jsonHttpNamedParams): Promise<Response> {
 
     if( ["PATCH", "POST"].includes(method) && body === null ) {
 
@@ -54,13 +70,13 @@ export default async function jsonHttpRequest({
     }
 
     return await httpRequest({
-        body: body,
+        ...( body ? {body: body} : {} ),
         ...( credentials ? {credentials: credentials} : {} ),
         ...( referrerPolicy ? {referrerPolicy: referrerPolicy} : {} ),
         ...( mode ? {mode: mode} : {} ),
         headers: {
             ...headers, 
-            "Accept": "application/json",
+            "Accept": "application/json" + String(acceptText ? ', text/plain' : ''),
             ...(body ? {"Content-Type": "application/json"} : {})
         },
         method: method,

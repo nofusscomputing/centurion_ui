@@ -91,7 +91,7 @@ describe("useDjangoFetcher", () => {
             method: "GET",
             mode: "cors",
             signal: null,
-            url: "a url would normally go here",
+            url: `${api_url}${URLSanitize('/')}`,
         })
 
         

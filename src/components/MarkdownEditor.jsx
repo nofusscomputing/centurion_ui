@@ -130,9 +130,8 @@ const MarkdownEditor = ({
                     <RenderMarkdown
                         full_width={true}
                         env={objectData?.[name]?.render ?? {}}
-                    >
-                        {markdown}
-                    </RenderMarkdown>
+                        markdownDocument = {markdown}
+                    />
                     }
                 </TabContentBody>
             </Tab>

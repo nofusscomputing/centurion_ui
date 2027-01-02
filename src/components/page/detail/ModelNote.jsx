@@ -45,9 +45,8 @@ const ModelNote = ({
             <CardBody>
                 <RenderMarkdown
                     env = {{}}
-                >
-                    {note_data['body']}
-                </RenderMarkdown>
+                    markdownDocument = {note_data['body']}
+                />
             </CardBody>
 
             <CardFooter>

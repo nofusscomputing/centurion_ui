@@ -3,9 +3,26 @@ import "../../../public/assets/js/env"
 
 import fs from 'fs/promises';
 
-global.fetch = jest.fn(async (src) => {
+// global.fetch = jest.fn(async (url, options) => {
+global.fetch = jest.fn(async (src, options) => {
 
-    const filePath = String(src);
+    let filePath
+
+    if( String(src).startsWith('/') ) {
+
+        filePath = src
+
+    } else {
+
+        const rootFilePath = String(src).replace(window.env.API_URL, '/');
+        const method = String(options.method).toUpperCase();
+
+        const demoRootPath = `${process.cwd()}/includes/usr/share/nginx/html/mock/api/v2`
+
+        filePath = `${demoRootPath}${rootFilePath}${method}.json`
+
+    }
+
 
     let data;
 
@@ -19,10 +36,21 @@ global.fetch = jest.fn(async (src) => {
         };
     }
 
-    return {
-        ok: true,
-        status: 200,
-        text: async () => data,
-        json: async () => JSON.parse(data)
-    };
+    // return {
+    //     ok: true,
+    //     status: 200,
+    //     text: async () => data,
+    //     json: async () => JSON.parse(data)
+    // };
+    return new Response(
+        // JSON.stringify({ data: 'test' }),
+        data,
+        {
+            status: 200,
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        }
+    )
+
 });

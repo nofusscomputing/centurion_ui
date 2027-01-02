@@ -16,9 +16,9 @@ import dynamicRouter from "./router/dynamicRouter";
  * @category Other
  * @since 0.13.0
  */
-function App() {
+function App({rootMetadata}) {
 
-    const router = dynamicRouter();
+    const router = dynamicRouter({ rootMetadata: rootMetadata});
 
     return (
         <RouterProvider router={router} />

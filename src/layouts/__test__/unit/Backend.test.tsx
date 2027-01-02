@@ -32,7 +32,8 @@ describe("Backend Layout", () => {
 
         const Stub = createRoutesStub([
             {
-                Component: BackendLayout,
+                id: 'a-route-id',
+                Component: () => BackendLayout({routeId: 'a-route-id'}),
                 handle: {
                     backend_url: "a url would normally go here"
                 },

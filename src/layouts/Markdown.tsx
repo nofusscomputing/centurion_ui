@@ -172,6 +172,10 @@ const Markdown = (): React.JSX.Element => {
 
 
     useEffect(() => {
+        setMarkdownDocument(markdown)
+    }, [ markdown ])
+
+    useEffect(() => {
 
         if( ! markdownDocumentFrontMatter ) return
 
@@ -196,10 +200,7 @@ const Markdown = (): React.JSX.Element => {
 
     const frontmatterCallback = (frontMatter) => {
 
-        if( ! markdownDocumentFrontMatter ) setMarkdownDocumentFrontMatter(frontMatter);
-
-        console.log(frontMatter)
-
+        setMarkdownDocumentFrontMatter(frontMatter);
 
         const RemoveFrontmatter = new RegExp(/^(?<frontMatter>---\n[\S|\s]+\n---\n)(?<document>[\S|\s]+)/g)
 
@@ -296,19 +297,8 @@ const Markdown = (): React.JSX.Element => {
                     full_width={true}
                     env={{}}
                     frontmatterCallback={frontmatterCallback}
-                >
-                    {String(
-                        markdownDocument
-                    ).replaceAll(
-                        '(./', `(${document.location.pathname}/`
-                    ).replaceAll(
-                        'index.md)', ')'
-                    ).replaceAll(
-                        `(${document.location.pathname}/`, `(${document.location.pathname}`
-                    ).replaceAll(
-                        '.md)', ')'
-                    )}
-                </RenderMarkdown>
+                    markdownDocument = {markdownDocument}
+            />
 
             </Content>
 
