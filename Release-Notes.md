@@ -1,5 +1,7 @@
 ## v0.18.0
 
+- Add metadata fetching to GitHub fetcher
+
 
 ## v0.15.0
 
