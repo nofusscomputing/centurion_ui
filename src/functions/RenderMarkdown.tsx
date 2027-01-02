@@ -126,18 +126,34 @@ function attrsToProps(attrs) {
 
     const props: {[key: string]: any} = {};
 
-    for (const [name, value] of attrs) {
+    for (let [name, value] of attrs) {
+
+        name = String(name).trim()
+        value = String(value).trim()
 
         if( name === undefined || value === undefined ) continue;
         else if (name === "class") props.className = value;
         else if (name === "style") {
 
             // convert to jsx styles
-            let convertedValue: any = String(value).replace(/-([a-z])/g, (_, c) => c.toUpperCase())
-            // split to obtain key value of style
-            convertedValue = String(convertedValue).split(':')
+            props.style = {};
 
-            props.style = {[convertedValue[0]]: convertedValue[1]}
+            for (const declaration of value.split(';')) {
+
+                const separator = declaration.indexOf(':');
+
+                if (separator === -1) continue;
+
+                const property = declaration.slice(0, separator).trim();
+                const propertyValue = declaration.slice(separator + 1).trim();
+
+                if (!property || !propertyValue) continue;
+
+                const convertedName = property.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+
+                props.style[convertedName] = propertyValue;
+
+            }
 
         }
         else if (name === "tabindex") props.tabIndex = value;
@@ -490,7 +506,7 @@ function tokensToJSX(tokens, depth = 0) {
              * Capture tokens not parsed above. Something's clearly changed
              * As this error is not supposed to display.
              */
-            console.warn(unknownToken)
+            console.warn('Unknown Token', unknownToken)
 
 
         }
