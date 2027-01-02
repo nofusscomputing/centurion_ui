@@ -216,7 +216,7 @@ describe("CommonMark Rendering", () => {
         },
         {
             "name": "Line Break - Second line indent 4x Space char",
-            "markdown": "first line\\\n    second line",
+            "markdown": "first line\n    second line",
             "html": (
                 "<p>" +
                     "first line" +
@@ -1247,20 +1247,68 @@ describe("Plugins", () => {
     ]
 
     const pluginHTMLWhiteList = [
-    //     {
-    //         "name": "HTMLWhiteList - Details/Summary Block",
-    //         "markdown": "<details><summary>the title</summary>\n\nthe text body\n\n</details>",
-    //         "html": (
-    //             "<details>" +
-    //                 "<summary>" +
-    //                     "the title" +
-    //                 "<summary>" +
-    //                 "<p>" +
-    //                     "the text body" +
-    //                 "</p>" +
-    //             "</details>"
-    //         )
-    //     },
+        {
+            "name": "HTMLWhitelist - Details/Summary - Inline",
+            "markdown": "<details><summary>the title</summary>the text body</details>",
+            "html": (
+                "<details>" +
+                    "<summary>" +
+                        "the title" +
+                    "</summary>" +
+                        "the text body" +
+                "</details>"
+            )
+        },
+        {
+            "name": "HTMLWhitelist - Details/Summary - Block",
+            "markdown": "<details>\n\n<summary>the title</summary>\n\nthe text body\n\n</details>",
+            "html": (
+                "<details>" +
+                    "<summary>" +
+                        "the title" +
+                    "</summary>" +
+                    "<p>" +
+                        "the text body" +
+                    "</p>" +
+                "</details>"
+            )
+        },
+        {
+            "name": "HTMLWhitelist - span - block",
+            "markdown": (
+                '<span style="text-align: center">\n' +
+                '\n' +
+                "This is a paragraph that contains a html comment after it\n" +
+                "\n" +
+                "This is the last paragraph and is after the html comment\n" +
+                "</span>"
+            ),
+            "html": (
+                '<span style="text-align: center;">' +
+                "<p>" +
+                    "This is a paragraph that contains a html comment after it" +
+                "</p>" +
+                "<p>" +
+                    "This is the last paragraph and is after the html comment" +
+                "</p>" +
+                "</span>"
+            )
+        },
+        {
+            "name": "HTMLWhitelist - span - inline",
+            "markdown": (
+                '<span style="text-align: center">' +
+                "This is a paragraph that contains a html comment after it"  +
+                "</span>" +
+                " This is the last paragraph and is after the html comment"
+            ),
+            "html": (
+                '<span style="text-align: center;">' +
+                    "This is a paragraph that contains a html comment after it" +
+                "</span>" +
+                    " This is the last paragraph and is after the html comment"
+            )
+        },
     ]
 
 

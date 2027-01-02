@@ -89,7 +89,7 @@ function html_whitelist (state, startLine, endLine, silent) {
       continue
     }
 
-    const textContent = content.slice(lastIndex, match.index)
+    const textContent = content.slice(lastIndex, match.index).replace(/^\s+$/, '')
 
     if (textContent) {
       const token = state.push('inline', '', 0)
@@ -123,7 +123,7 @@ function html_whitelist (state, startLine, endLine, silent) {
     lastIndex = match.index + fullTag.length
   }
 
-  const remaining = content.slice(lastIndex)
+  const remaining = content.slice(lastIndex).replace(/^\s+$/, '')
 
   if (remaining) {
     const token = state.push('inline', '', 0)
@@ -139,6 +139,8 @@ export default function html_whitelist_plugin (md, options = {tags: ["details", 
 
   whitelisted_tags = options.tags
 
-  md.block.ruler.before('paragraph', 'html_whitelist', html_whitelist)
+  md.block.ruler.before('paragraph', 'html_whitelist', html_whitelist, {
+    alt: ['paragraph']
+  })
 
 };
