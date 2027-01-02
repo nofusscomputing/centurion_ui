@@ -29,6 +29,9 @@ export interface BackendLayoutProps {
  * handle `backend_url`. This is so that every child layout can obtain the
  * correct backend details.
  * 
+ * This layout also contains the {@link NavbarContextProvider}. This is so that
+ * navigation can be setup per provider.
+ * 
  * @summary Backend layout
  * 
  * @category Layout
@@ -40,9 +43,11 @@ const BackendLayout = ({
 
     return (
         <BackendProvider routeId={routeId}>
+            <NavbarContextProvider>
 
                 <Outlet />
 
+            </NavbarContextProvider>
         </BackendProvider>
     );
 
