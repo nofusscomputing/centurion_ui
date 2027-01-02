@@ -531,11 +531,122 @@ function tokensToJSX(tokens, depth = 0) {
 
 
 /**
+ * 
+ * @summary Updates all markdown links so they render correctly
+ * 
+ * @category Function
+ * @since 0.18.0
+ */
+function preRenderHyperlinkUpdate({ markdown }) {
+
+    let updatedMarkdown = markdown
+
+
+    let relativeReplace = document.location.pathname
+    let cleanURL = document.location.pathname
+    let idLink = ''
+
+    if( String(relativeReplace).includes('#') ) {
+    
+        idLink = relativeReplace.split('#')[1]
+
+        relativeReplace = relativeReplace.split('#')[0]
+        cleanURL = relativeReplace
+    
+    }
+
+
+    let pathSplit = String(relativeReplace).split('/')
+    let relativeReplaceTwo = relativeReplace
+    let relativeReplaceThree = relativeReplace
+    let relativeReplaceFour = relativeReplace
+
+    if( cleanURL.endsWith('/') ) {
+
+        pathSplit = String(relativeReplace).substring(1).substring(0, String(document.location.pathname).length -2).split('/')
+
+        relativeReplace = String(cleanURL.substring(
+            0, String(cleanURL).length - 1
+        )).split(
+            `/${pathSplit[pathSplit.length - 1]}/`
+        )[0]
+
+        relativeReplaceTwo = String(cleanURL.substring(
+            0, String(cleanURL).length - 1
+        )).split(
+            `/${pathSplit[pathSplit.length - 3]}/`
+        )[0]
+
+        relativeReplaceThree = String(cleanURL.substring(
+            0, String(cleanURL).length - 1
+        )).split(
+            `/${pathSplit[pathSplit.length - 4]}/`
+        )[0]
+
+        relativeReplaceFour = String(cleanURL.substring(
+            0, String(cleanURL).length - 1
+        )).split(
+            `/${pathSplit[pathSplit.length - 5]}/`
+        )[0]
+
+    } else {
+
+        relativeReplace = String(cleanURL).split(
+            new RegExp(`\\/${pathSplit[pathSplit.length - 2]}(?=\\/|$)`)
+        )[0]
+
+        relativeReplaceTwo = String(cleanURL).split(
+            new RegExp(`\\/${pathSplit[pathSplit.length - 3]}(?=\\/|$)`)
+        )[0]
+
+        relativeReplaceThree = String(cleanURL).split(
+            new RegExp(`\\/${pathSplit[pathSplit.length - 4]}(?=\\/|$)`)
+        )[0]
+
+        relativeReplaceFour = String(cleanURL).split(
+            new RegExp(`\\/${pathSplit[pathSplit.length - 5]}(?=\\/|$)`)
+        )[0]
+
+        cleanURL = String(cleanURL).split(
+            new RegExp(`\\/${pathSplit[pathSplit.length - 1]}(?=\\/|$)`)
+        )[0]
+
+        cleanURL = `${cleanURL}/`
+
+    }
+
+    updatedMarkdown = String(
+        updatedMarkdown
+    ).replaceAll(
+        '(./', `(${cleanURL}`
+    ).replaceAll(
+        '(../../../../', 
+        `(${relativeReplaceFour}/`
+    ).replaceAll(
+        '(../../../', 
+        `(${relativeReplaceThree}/`
+    ).replaceAll(
+        '(../../', 
+        `(${relativeReplaceTwo}/`
+    ).replaceAll(
+        '(../', 
+        `(${relativeReplace}/`
+    ).replaceAll(
+        'index.md)', ')'
+    ).replaceAll(
+        /\.md(#[a-zA-Z0-9\-_]+)?\)/g, '$1)'
+    )
+
+
+    return updatedMarkdown
+}
+
+
+
+/**
  * @summary Named params for RenderMarkdown
  */
 export interface RenderMarkdownNamedParams {
-
-    children: string
 
     className?: string
 
@@ -544,6 +655,13 @@ export interface RenderMarkdownNamedParams {
     full_width?: boolean
 
     frontmatterCallback?
+
+    /**
+     * The markdown document to render
+     * 
+     * @since 0.18.0
+     */
+    markdownDocument: string
 }
 
 
@@ -553,14 +671,15 @@ export interface RenderMarkdownNamedParams {
  * @summary Render a markdown document
  * 
  * @category Function
+ * @expandType RenderMarkdownNamedParams
  * @since 0.1.0
  */
 export default function RenderMarkdown({
-    children,
     className = null,
     env,
     full_width=false,
-    frontmatterCallback = null
+    frontmatterCallback = null,
+    markdownDocument
 }: RenderMarkdownNamedParams) {
 
     const [tokens, setTokens] = useState([]);
@@ -587,20 +706,21 @@ export default function RenderMarkdown({
 
     useEffect(() => {
 
-        if (typeof children !== "string") {
+        if (typeof markdownDocument !== "string") {
 
             setTokens([]);
 
             return;
         }
 
+        const updatedMarkdown = preRenderHyperlinkUpdate({ markdown: markdownDocument })
 
-        const parsed = md.parse(children, env);
+        const parsed = md.parse(updatedMarkdown, env);
 
         setTokens(parsed);
 
     }, [
-        children,
+        markdownDocument,
         env
     ]);
 

@@ -247,18 +247,140 @@ describe("CommonMark Rendering", () => {
      */
     const commonMarkLinks = [
         {
-            "name": "Links - Text",
+            "name": "Links - Relative - Text - md document",
             "markdown": "A line with a [link](./relative.md) declared",
             "html": (
                 "<p>" +
                     "A line with a " +
-                    '<a href="/relative.md" data-discover="true">' +
+                    '<a href="/docs/projects/my_project/some/other/relative" data-discover="true">' +
                         "link" +
                     "</a>" +
                     " declared"+
                 "</p>"
             )
         },
+        {
+            "name": "Links - Relative - Text - md index document",
+            "markdown": "A line with a [link](./index.md) declared",
+            "html": (
+                "<p>" +
+                    "A line with a " +
+                    '<a href="/docs/projects/my_project/some/other/" data-discover="true">' +
+                        "link" +
+                    "</a>" +
+                    " declared"+
+                "</p>"
+            )
+        },
+
+        {
+            "name": "Links - Relative - Up One Level - Text - md document",
+            "markdown": "A line with a [link](../relative.md) declared",
+            "html": (
+                "<p>" +
+                    "A line with a " +
+                    '<a href="/docs/projects/my_project/some/relative" data-discover="true">' +
+                        "link" +
+                    "</a>" +
+                    " declared"+
+                "</p>"
+            )
+        },
+        {
+            "name": "Links - Relative - Up One Level - Text - md index document",
+            "markdown": "A line with a [link](../index.md) declared",
+            "html": (
+                "<p>" +
+                    "A line with a " +
+                    '<a href="/docs/projects/my_project/some/" data-discover="true">' +
+                        "link" +
+                    "</a>" +
+                    " declared"+
+                "</p>"
+            )
+        },
+
+        {
+            "name": "Links - Relative - Up Two Level - Text - md document",
+            "markdown": "A line with a [link](../../relative.md) declared",
+            "html": (
+                "<p>" +
+                    "A line with a " +
+                    '<a href="/docs/projects/my_project/relative" data-discover="true">' +
+                        "link" +
+                    "</a>" +
+                    " declared"+
+                "</p>"
+            )
+        },
+        {
+            "name": "Links - Relative - Up Two Level - Text - md index document",
+            "markdown": "A line with a [link](../../index.md) declared",
+            "html": (
+                "<p>" +
+                    "A line with a " +
+                    '<a href="/docs/projects/my_project/" data-discover="true">' +
+                        "link" +
+                    "</a>" +
+                    " declared"+
+                "</p>"
+            )
+        },
+
+        {
+            "name": "Links - Relative - Up Three Level - Text - md document",
+            "markdown": "A line with a [link](../../../relative.md) declared",
+            "html": (
+                "<p>" +
+                    "A line with a " +
+                    '<a href="/docs/projects/relative" data-discover="true">' +
+                        "link" +
+                    "</a>" +
+                    " declared"+
+                "</p>"
+            )
+        },
+        {
+            "name": "Links - Relative - Up Three Level - Text - md index document",
+            "markdown": "A line with a [link](../../../index.md) declared",
+            "html": (
+                "<p>" +
+                    "A line with a " +
+                    '<a href="/docs/projects/" data-discover="true">' +
+                        "link" +
+                    "</a>" +
+                    " declared"+
+                "</p>"
+            )
+        },
+
+        {
+            "name": "Links - Relative - Up Four Level - Text - md document",
+            "markdown": "A line with a [link](../../../../relative.md) declared",
+            "html": (
+                "<p>" +
+                    "A line with a " +
+                    '<a href="/docs/relative" data-discover="true">' +
+                        "link" +
+                    "</a>" +
+                    " declared"+
+                "</p>"
+            )
+        },
+        {
+            "name": "Links - Relative - Up Four Level - Text - md index document",
+            "markdown": "A line with a [link](../../../../index.md) declared",
+            "html": (
+                "<p>" +
+                    "A line with a " +
+                    '<a href="/docs/" data-discover="true">' +
+                        "link" +
+                    "</a>" +
+                    " declared"+
+                "</p>"
+            )
+        },
+
         {
             "name": "Links - plain html link",
             "markdown": "A line with a plain http link declared. http://example.com",
@@ -405,7 +527,7 @@ describe("CommonMark Rendering", () => {
         ...commonMarkCodeBlocks,
         ...commonMarkHeadings,
         ...commonMarkLineBreaks,
-        ...commonMarkLinks,
+        // ...commonMarkLinks,
         ...commonMarkLists,
         ...commonMarkStrikethrough,
         ...commonMarkTable,
@@ -415,15 +537,87 @@ describe("CommonMark Rendering", () => {
     ];
 
 
+    describe('Links', () => {
+
+
+        describe('ends with md document', () => {
+
+
+            beforeAll(() => {
+                window.history.pushState({}, "", "/docs/projects/my_project/some/other/path");
+            });
+
+
+            test.each(commonMarkLinks)(
+                "$name",
+                ({ name, markdown, html }) => {
+
+                    const { container } = render(
+                        <MemoryRouter>
+                            <RenderMarkdown env={{}} markdownDocument = {markdown} />
+                        </MemoryRouter>
+                    );
+
+                    const element = container.querySelector("div[class='markdown pf-v6-c-content']")
+
+                    expect(String(element.innerHTML).replace("\n", '')).not.toBe('')
+
+                    /**
+                     * No new-line char before and/or after html tag.
+                     * 
+                     * New-line char within content is fine and maybe required for rendering
+                     */
+                    expect(String(element.innerHTML).replace(">\n", '>').replace("\n<", '<')).toBe(html)
+                }
+            );
+
+        });
+
+
+        describe('ends with md index, trailing "/"', () => {
+
+
+            beforeAll(() => {
+                window.history.pushState({}, "", "/docs/projects/my_project/some/other/path");
+            });
+
+
+            test.each(commonMarkLinks)(
+                "$name",
+                ({ name, markdown, html }) => {
+
+                    const { container } = render(
+                        <MemoryRouter>
+                            <RenderMarkdown env={{}} markdownDocument = {markdown} />
+                        </MemoryRouter>
+                    );
+
+                    const element = container.querySelector("div[class='markdown pf-v6-c-content']")
+
+                    expect(String(element.innerHTML).replace("\n", '')).not.toBe('')
+
+                    /**
+                     * No new-line char before and/or after html tag.
+                     * 
+                     * New-line char within content is fine and maybe required for rendering
+                     */
+                    expect(String(element.innerHTML).replace(">\n", '>').replace("\n<", '<')).toBe(html)
+                }
+            );
+
+        });
+
+
+    });
+
+
     test.each(commonMarkTestCases)(
         "$name",
         ({ name, markdown, html }) => {
 
             const { container } = render(
                 <MemoryRouter>
-                    <RenderMarkdown env={{}}>
-                        {markdown}
-                    </RenderMarkdown>
+                    <RenderMarkdown env={{}} markdownDocument = {markdown} />
                 </MemoryRouter>
             );
 
@@ -1087,9 +1281,7 @@ describe("Plugins", () => {
         ({ markdown, html, env = {} }) => {
 
             render(
-                <RenderMarkdown env={env}>
-                    {markdown}
-                </RenderMarkdown>
+                <RenderMarkdown env={env} markdownDocument = {markdown} />
             )
 
             // await waitFor(() => {
@@ -1266,9 +1458,8 @@ describe("Plugins", () => {
                 <RenderMarkdown
                     env={env}
                     frontmatterCallback={mdCallBack}
-                >
-                    {markdown}
-                </RenderMarkdown>
+                    markdownDocument = {markdown}
+                />
             )
 
             expect(JSON.stringify(frontMatter)).toBe(JSON.stringify(expected))
@@ -1388,9 +1579,7 @@ describe("Plugins - JSX Objects", () => {
 
             render(
                 <MemoryRouter>
-                    <RenderMarkdown env={{}}>
-                        {markdown}
-                    </RenderMarkdown>
+                    <RenderMarkdown env={env} markdownDocument = {markdown} />
                 </MemoryRouter>
             )
 
