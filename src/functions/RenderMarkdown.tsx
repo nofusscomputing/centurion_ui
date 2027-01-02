@@ -6,12 +6,9 @@ import
         useState
 } from 'react';
 
-
-
 import {
-    renderToString
-} from 'react-dom/server'
-
+    Link
+} from 'react-router';
 
 import hljs from 'highlight.js'
 
@@ -281,13 +278,52 @@ function tokensToJSX(tokens, depth = 0) {
 
         if (token.type.endsWith("_open") && Tag) {
 
-            const props = { ...attrsToProps([...(token.attrs || []), ...(ADDITIONAL_ATTRIBUTES[token.tag] || [])]) };
+            let element
 
-            const element = { Tag, props, children: [] };
+            let props
 
-            stack[stack.length - 1].children.push(element);
+            if( Tag === 'a' ) {
+                /**
+                 * Update HTML anchor tags to use react-router.Link
+                 */
 
-            stack.push(element);
+                let group_attrs = []
+
+                for( let group of token.attrs ) {
+
+                    let attrs = []
+
+                    for( let attr of group) {
+                        if( attr === 'href') {
+
+                            attrs.push('to');
+                            continue;
+
+                        }
+
+                        attrs.push(attr);
+
+
+                    }
+
+                    group_attrs.push(attrs);
+                }
+
+                props = { ...attrsToProps([...(group_attrs || []), ...(ADDITIONAL_ATTRIBUTES[token.tag] || [])]) };
+
+                element = { Tag: Link, props, children: [] };
+
+            } else {
+
+                props = { ...attrsToProps([...(token.attrs || []), ...(ADDITIONAL_ATTRIBUTES[token.tag] || [])]) };
+
+                element = { Tag, props, children: [] };
+
+            }
+
+                stack[stack.length - 1].children.push(element);
+
+                stack.push(element);
 
         } else if( (token.type === 'fence' || token.type === 'code_block') && token.tag === 'code' ) {
 

@@ -4,6 +4,7 @@ import {
 } from "@testing-library/react";
 
 import RenderMarkdown from "../../RenderMarkdown";
+import { MemoryRouter } from "react-router";
 
 
 describe("CommonMark Rendering", () => {
@@ -118,6 +119,13 @@ describe("CommonMark Rendering", () => {
         },
     ]
 
+    /**
+     * ref: https://github.com/remix-run/react-router/issues/10998
+     * 
+     * When router `Link` is used, do not expect the `to` attribute to act the
+     * same as the HTML anchor tag. This is because idiots changed it away from
+     * the established HTML standard (https://www.rfc-editor.org/info/rfc1808/#section-5). 
+     */
     const commonMarkHeadings = [
         {
             "name": "Heading - Level 1",
@@ -125,7 +133,7 @@ describe("CommonMark Rendering", () => {
             "html": (
                 '<h1 id="level-one" tabindex="-1">' +
                     'Level One ' +
-                    '<a class="header-anchor" href="#level-one">' +
+                    '<a class="header-anchor" href="/#level-one" data-discover="true">' +
                         '¶' +
                     '</a>' +
                 '</h1>'
@@ -137,7 +145,7 @@ describe("CommonMark Rendering", () => {
             "html": (
                 '<h2 id="level-two" tabindex="-1">' +
                     'Level Two ' +
-                    '<a class="header-anchor" href="#level-two">' +
+                    '<a class="header-anchor" href="/#level-two" data-discover="true">' +
                         '¶' +
                     '</a>' +
                 '</h2>'
@@ -149,7 +157,7 @@ describe("CommonMark Rendering", () => {
             "html": (
                 '<h3 id="level-three" tabindex="-1">' +
                     'Level Three ' +
-                    '<a class="header-anchor" href="#level-three">' +
+                    '<a class="header-anchor" href="/#level-three" data-discover="true">' +
                         '¶' +
                     '</a>' +
                 '</h3>'
@@ -161,7 +169,7 @@ describe("CommonMark Rendering", () => {
             "html": (
                 '<h4 id="level-four" tabindex="-1">' +
                     'Level Four ' +
-                    '<a class="header-anchor" href="#level-four">' +
+                    '<a class="header-anchor" href="/#level-four" data-discover="true">' +
                         '¶' +
                     '</a>' +
                 '</h4>'
@@ -173,7 +181,7 @@ describe("CommonMark Rendering", () => {
             "html": (
                 '<h5 id="level-five" tabindex="-1">' +
                     'Level Five ' +
-                    '<a class="header-anchor" href="#level-five">' +
+                    '<a class="header-anchor" href="/#level-five" data-discover="true">' +
                         '¶' +
                     '</a>' +
                 '</h5>'
@@ -185,7 +193,7 @@ describe("CommonMark Rendering", () => {
             "html": (
                 '<h6 id="level-six" tabindex="-1">' +
                     'Level Six ' +
-                    '<a class="header-anchor" href="#level-six">' +
+                    '<a class="header-anchor" href="/#level-six" data-discover="true">' +
                         '¶' +
                     '</a>' +
                 '</h6>'
@@ -230,6 +238,13 @@ describe("CommonMark Rendering", () => {
         },
     ]
 
+    /**
+     * ref: https://github.com/remix-run/react-router/issues/10998
+     * 
+     * When router `Link` is used, do not expect the `to` attribute to act the
+     * same as the HTML anchor tag. This is because idiots changed it away from
+     * the established HTML standard (https://www.rfc-editor.org/info/rfc1808/#section-5). 
+     */
     const commonMarkLinks = [
         {
             "name": "Links - Text",
@@ -237,7 +252,7 @@ describe("CommonMark Rendering", () => {
             "html": (
                 "<p>" +
                     "A line with a " +
-                    '<a href="./relative.md">' +
+                    '<a href="/relative.md" data-discover="true">' +
                         "link" +
                     "</a>" +
                     " declared"+
@@ -405,9 +420,11 @@ describe("CommonMark Rendering", () => {
         ({ name, markdown, html }) => {
 
             const { container } = render(
-                <RenderMarkdown env={{}}>
-                    {markdown}
-                </RenderMarkdown>
+                <MemoryRouter>
+                    <RenderMarkdown env={{}}>
+                        {markdown}
+                    </RenderMarkdown>
+                </MemoryRouter>
             );
 
             // const element = container.querySelector("div[class=markdown]");
@@ -1272,7 +1289,7 @@ describe("Plugins - JSX Objects", () => {
             "html": String(
                 '<p>'+
                     '<span class="text-inline">'+
-                        '<a href="/device/1">'+
+                        '<a href="/device/1" data-discover="true">'+
                             '<span class="badge-icon icon">'+
                                 '<span class="pf-v6-c-icon">'+
                                     '<span class="pf-v6-c-icon__content pf-m-xl">'+
@@ -1330,7 +1347,7 @@ describe("Plugins - JSX Objects", () => {
                                 '</span>' +
                             '</span>' +
                         '</span>' +
-                        '<a href="/ticket/1">' +
+                        '<a href="/ticket/1" data-discover="true">' +
                             '<span class="sub-script metadata">' +
                                 ' #1 ' +
                             '</span>' +
@@ -1370,9 +1387,11 @@ describe("Plugins - JSX Objects", () => {
         async ({ markdown, html, env = {} }) => {
 
             render(
-                <RenderMarkdown env={env}>
-                    {markdown}
-                </RenderMarkdown>
+                <MemoryRouter>
+                    <RenderMarkdown env={{}}>
+                        {markdown}
+                    </RenderMarkdown>
+                </MemoryRouter>
             )
 
             await waitFor(() => {
