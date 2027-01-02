@@ -115,8 +115,6 @@ export function BackendProvider({
 
             if(routes[i].id !== routeId ) continue
 
-            if( ! Object.hasOwn(routes[i].handle ?? {}, 'backend_url') ) continue;
-
             setBackend({
                 url: routes[i].handle.backend_url,
                 rootMetadata: routes[i].handle.metadata ?? null
