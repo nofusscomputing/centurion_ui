@@ -115,7 +115,6 @@ const dynamicRouter = ({
                             metadata: rootMetadata,
                             is_root_navigation: true
                         },
-                        shouldRevalidate: () => false,
                         children: [
                             {
                                 id: "notifications",
