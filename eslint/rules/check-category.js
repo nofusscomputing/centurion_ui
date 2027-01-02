@@ -38,7 +38,22 @@ export default {
 
 
 
+        function isTopLevel(node) {
+
+            return (
+                node.parent?.type === "Program" ||
+                node.parent?.type === "ExportNamedDeclaration" ||
+                node.parent?.type === "ExportDefaultDeclaration"
+            );
+
+        }
+
+
         function check(node) {
+
+            if (!isTopLevel(node)) {
+                return;
+            }
 
             const jsdoc = getJsdoc(node);
 
