@@ -117,12 +117,17 @@ const ADDITIONAL_ATTRIBUTES = {
 };
 
 
-
+/**
+ * @summary Turns markdownIt attrs into props
+ * 
+ * @category Function
+ * @since 0.1.0
+ */
 function attrsToProps(attrs) {
 
     if (!attrs) return {};
 
-    const props = {};
+    const props: {[key: string]: any} = {};
 
     for (const [name, value] of attrs) {
 
@@ -131,7 +136,7 @@ function attrsToProps(attrs) {
         else if (name === "style") {
 
             // convert to jsx styles
-            let convertedValue = String(value).replace(/-([a-z])/g, (_, c) => c.toUpperCase())
+            let convertedValue: any = String(value).replace(/-([a-z])/g, (_, c) => c.toUpperCase())
             // split to obtain key value of style
             convertedValue = String(convertedValue).split(':')
 
@@ -488,13 +493,39 @@ function tokensToJSX(tokens, depth = 0) {
 }
 
 
+
+/**
+ * @summary Named params for RenderMarkdown
+ */
+export interface RenderMarkdownNamedParams {
+
+    children: string
+
+    className?: string
+
+    env: object
+
+    full_width?: boolean
+
+    frontmatterCallback?
+}
+
+
+
+/**
+ * 
+ * @summary Render a markdown document
+ * 
+ * @category Function
+ * @since 0.1.0
+ */
 export default function RenderMarkdown({
     children,
     className = null,
     env,
     full_width=false,
     frontmatterCallback = null
-}) {
+}: RenderMarkdownNamedParams) {
 
     const [tokens, setTokens] = useState([]);
 
