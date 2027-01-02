@@ -112,8 +112,10 @@ const dynamicRouter = ({
                         Component: () => pageComponents['backend']({ routeId: "root-backend" }),
                         handle: {
                             backend_url: window.env.API_URL,
-                            metadata: rootMetadata
+                            metadata: rootMetadata,
+                            is_root_navigation: true
                         },
+                        shouldRevalidate: () => false,
                         children: [
                             {
                                 id: "notifications",
